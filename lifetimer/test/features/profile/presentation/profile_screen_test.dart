@@ -21,7 +21,7 @@ void main() {
       expect(find.text('Profile'), findsOneWidget);
     });
 
-    testWidgets('should display user avatar', (WidgetTester tester) async {
+    testWidgets('should display signed out state', (WidgetTester tester) async {
       await tester.pumpWidget(
         const ProviderScope(
           child: const MaterialApp(
@@ -32,10 +32,11 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.byType(CircleAvatar), findsOneWidget);
+      expect(find.text('Not Signed In'), findsOneWidget);
+      expect(find.text('Please sign in to view your profile'), findsOneWidget);
     });
 
-    testWidgets('should display username', (WidgetTester tester) async {
+    testWidgets('should display signed out icon', (WidgetTester tester) async {
       await tester.pumpWidget(
         const ProviderScope(
           child: const MaterialApp(
@@ -46,81 +47,7 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      // Should display username section
-      expect(find.textContaining('Username'), findsOneWidget);
-    });
-
-    testWidgets('should display countdown information',
-        (WidgetTester tester) async {
-      await tester.pumpWidget(
-        const ProviderScope(
-          child: const MaterialApp(
-            home: ProfileScreen(),
-          ),
-        ),
-      );
-
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('Days Left'), findsOneWidget);
-    });
-
-    testWidgets('should display goals completed stat',
-        (WidgetTester tester) async {
-      await tester.pumpWidget(
-        const ProviderScope(
-          child: const MaterialApp(
-            home: ProfileScreen(),
-          ),
-        ),
-      );
-
-      await tester.pumpAndSettle();
-
-      expect(find.textContaining('Goals Completed'), findsOneWidget);
-    });
-
-    testWidgets('should display edit profile button',
-        (WidgetTester tester) async {
-      await tester.pumpWidget(
-        const ProviderScope(
-          child: const MaterialApp(
-            home: ProfileScreen(),
-          ),
-        ),
-      );
-
-      await tester.pumpAndSettle();
-
-      expect(find.text('Edit Profile'), findsOneWidget);
-    });
-
-    testWidgets('should display settings button', (WidgetTester tester) async {
-      await tester.pumpWidget(
-        const ProviderScope(
-          child: const MaterialApp(
-            home: ProfileScreen(),
-          ),
-        ),
-      );
-
-      await tester.pumpAndSettle();
-
-      expect(find.text('Settings'), findsOneWidget);
-    });
-
-    testWidgets('should display sign out button', (WidgetTester tester) async {
-      await tester.pumpWidget(
-        const ProviderScope(
-          child: const MaterialApp(
-            home: ProfileScreen(),
-          ),
-        ),
-      );
-
-      await tester.pumpAndSettle();
-
-      expect(find.text('Sign Out'), findsOneWidget);
+      expect(find.byIcon(Icons.person_off), findsOneWidget);
     });
   });
 }

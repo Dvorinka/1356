@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
+import '../../../bootstrap/supabase_client.dart';
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/loading_indicator.dart';
 import '../../../core/widgets/empty_state.dart';
@@ -23,7 +23,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   void initState() {
     super.initState();
-    final userId = supabase.Supabase.instance.client.auth.currentUser?.id;
+    final userId = currentSupabaseUserId;
     if (userId != null) {
       ref.read(profileControllerProvider.notifier).loadProfile(userId);
     }
@@ -33,10 +33,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   Widget build(BuildContext context) {
     final profileState = ref.watch(profileControllerProvider);
     final achievementsState = ref.watch(achievementsControllerProvider);
-    final userId = supabase.Supabase.instance.client.auth.currentUser?.id;
+    final userId = currentSupabaseUserId;
 
     if (userId == null) {
       return AppScaffold(
+        title: 'Profile',
         body: Semantics(
           label: 'Not signed in',
           child: const EmptyState(
@@ -105,6 +106,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           SliverAppBar(
             expandedHeight: 200,
             pinned: true,
+            title: const Text('Profile'),
             flexibleSpace: FlexibleSpaceBar(
               background: Container(
                 decoration: BoxDecoration(
@@ -408,7 +410,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             );
 
             if (confirmed == true && context.mounted) {
-              await supabase.Supabase.instance.client.auth.signOut();
+              await signOutCurrentSupabaseUser();
               if (context.mounted) {
                 context.go('/');
               }

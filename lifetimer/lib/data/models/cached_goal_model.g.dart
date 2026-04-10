@@ -1,4 +1,10 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
 part of 'cached_goal_model.dart';
+
+// **************************************************************************
+// TypeAdapterGenerator
+// **************************************************************************
 
 class CachedGoalAdapter extends TypeAdapter<CachedGoal> {
   @override
@@ -29,33 +35,34 @@ class CachedGoalAdapter extends TypeAdapter<CachedGoal> {
 
   @override
   void write(BinaryWriter writer, CachedGoal obj) {
-    writer.writeByte(13);
-    writer.writeByte(0);
-    writer.write(obj.id);
-    writer.writeByte(1);
-    writer.write(obj.ownerId);
-    writer.writeByte(2);
-    writer.write(obj.title);
-    writer.writeByte(3);
-    writer.write(obj.description);
-    writer.writeByte(4);
-    writer.write(obj.progress);
-    writer.writeByte(5);
-    writer.write(obj.locationLat);
-    writer.writeByte(6);
-    writer.write(obj.locationLng);
-    writer.writeByte(7);
-    writer.write(obj.locationName);
-    writer.writeByte(8);
-    writer.write(obj.imageUrl);
-    writer.writeByte(9);
-    writer.write(obj.completed);
-    writer.writeByte(10);
-    writer.write(obj.createdAt);
-    writer.writeByte(11);
-    writer.write(obj.updatedAt);
-    writer.writeByte(12);
-    writer.write(obj.isDirty);
+    writer
+      ..writeByte(13)
+      ..writeByte(0)
+      ..write(obj.id)
+      ..writeByte(1)
+      ..write(obj.ownerId)
+      ..writeByte(2)
+      ..write(obj.title)
+      ..writeByte(3)
+      ..write(obj.description)
+      ..writeByte(4)
+      ..write(obj.progress)
+      ..writeByte(5)
+      ..write(obj.locationLat)
+      ..writeByte(6)
+      ..write(obj.locationLng)
+      ..writeByte(7)
+      ..write(obj.locationName)
+      ..writeByte(8)
+      ..write(obj.imageUrl)
+      ..writeByte(9)
+      ..write(obj.completed)
+      ..writeByte(10)
+      ..write(obj.createdAt)
+      ..writeByte(11)
+      ..write(obj.updatedAt)
+      ..writeByte(12)
+      ..write(obj.isDirty);
   }
 
   @override
@@ -64,5 +71,7 @@ class CachedGoalAdapter extends TypeAdapter<CachedGoal> {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is CachedGoalAdapter && runtimeType == other.runtimeType && typeId == other.typeId;
+      other is CachedGoalAdapter &&
+          runtimeType == other.runtimeType &&
+          typeId == other.typeId;
 }

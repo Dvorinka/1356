@@ -1,10 +1,10 @@
-package com.example.app1356
+package com.example.lifetimer
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.SharedPreferences
 import android.widget.RemoteViews
-import com.example.app1356.R
+import com.example.lifetimer.R
 import es.antonborri.home_widget.HomeWidgetProvider
 
 class NextCountdownWidgetProvider : HomeWidgetProvider() {

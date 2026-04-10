@@ -93,7 +93,7 @@ class CalendarController extends StateNotifier<CalendarState> {
 }
 
 final calendarRepositoryProvider = Provider<CalendarRepository>((ref) {
-  return CalendarRepository(supabaseClient);
+  return CalendarRepository(supabaseClient ?? (throw Exception("Supabase not initialized")));
 });
 
 final calendarControllerProvider =

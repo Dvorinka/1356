@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
+import '../../../bootstrap/supabase_client.dart';
 import '../../../core/widgets/app_scaffold.dart';
 
 class SettingsHomeScreen extends ConsumerWidget {
@@ -10,6 +10,7 @@ class SettingsHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     return AppScaffold(
+      title: 'Settings',
       body: ListView(
         children: [
           _buildSection(
@@ -25,7 +26,7 @@ class SettingsHomeScreen extends ConsumerWidget {
               _SettingsTile(
                 icon: Icons.email,
                 title: 'Email',
-                subtitle: supabase.Supabase.instance.client.auth.currentUser?.email ?? '',
+                subtitle: currentSupabaseUserEmail ?? 'Not signed in',
                 onTap: () => context.push('/settings/account'),
               ),
               _SettingsTile(
@@ -63,6 +64,12 @@ class SettingsHomeScreen extends ConsumerWidget {
                 title: 'Profile Visibility',
                 subtitle: 'Public or Private profile',
                 onTap: () => context.push('/settings/privacy'),
+              ),
+              _SettingsTile(
+                icon: Icons.fingerprint,
+                title: 'Biometric Login',
+                subtitle: 'Use fingerprint or face ID for quick access',
+                onTap: () => context.push('/settings/biometric'),
               ),
               _SettingsTile(
                 icon: Icons.block,

@@ -58,9 +58,13 @@ void main() {
 
     testWidgets('should validate username field', (WidgetTester tester) async {
       await tester.pumpWidget(
-        const ProviderScope(
-          child: const MaterialApp(
-            home: SignUpScreen(),
+        ProviderScope(
+          child: MaterialApp(
+            home: const SignUpScreen(),
+            builder: (context, child) => MediaQuery(
+              data: const MediaQueryData(size: Size(400, 1200)),
+              child: child!,
+            ),
           ),
         ),
       );
@@ -73,7 +77,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Try to submit
-      final signUpButton = find.text('Sign Up');
+      final signUpButton = find.text('Create Account');
       await tester.tap(signUpButton);
       await tester.pumpAndSettle();
 
@@ -83,9 +87,13 @@ void main() {
 
     testWidgets('should validate email field', (WidgetTester tester) async {
       await tester.pumpWidget(
-        const ProviderScope(
-          child: const MaterialApp(
-            home: SignUpScreen(),
+        ProviderScope(
+          child: MaterialApp(
+            home: const SignUpScreen(),
+            builder: (context, child) => MediaQuery(
+              data: const MediaQueryData(size: Size(400, 1200)),
+              child: child!,
+            ),
           ),
         ),
       );
@@ -98,7 +106,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Try to submit
-      final signUpButton = find.text('Sign Up');
+      final signUpButton = find.text('Create Account');
       await tester.tap(signUpButton);
       await tester.pumpAndSettle();
 
@@ -108,9 +116,13 @@ void main() {
 
     testWidgets('should validate password field', (WidgetTester tester) async {
       await tester.pumpWidget(
-        const ProviderScope(
-          child: const MaterialApp(
-            home: SignUpScreen(),
+        ProviderScope(
+          child: MaterialApp(
+            home: const SignUpScreen(),
+            builder: (context, child) => MediaQuery(
+              data: const MediaQueryData(size: Size(400, 1200)),
+              child: child!,
+            ),
           ),
         ),
       );
@@ -123,7 +135,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Try to submit
-      final signUpButton = find.text('Sign Up');
+      final signUpButton = find.text('Create Account');
       await tester.tap(signUpButton);
       await tester.pumpAndSettle();
 
@@ -134,9 +146,13 @@ void main() {
     testWidgets('should toggle password visibility',
         (WidgetTester tester) async {
       await tester.pumpWidget(
-        const ProviderScope(
-          child: const MaterialApp(
-            home: SignUpScreen(),
+        ProviderScope(
+          child: MaterialApp(
+            home: const SignUpScreen(),
+            builder: (context, child) => MediaQuery(
+              data: const MediaQueryData(size: Size(400, 800)), // Smaller height
+              child: child!,
+            ),
           ),
         ),
       );
@@ -144,44 +160,56 @@ void main() {
       await tester.pumpAndSettle();
 
       // Find password visibility toggle button
-      final toggleButton = find.byIcon(Icons.visibility_off);
+      final toggleButton = find.byIcon(Icons.visibility_off_outlined);
       expect(toggleButton, findsOneWidget);
 
       await tester.tap(toggleButton);
       await tester.pumpAndSettle();
 
       // Should now show visibility icon
-      expect(find.byIcon(Icons.visibility), findsOneWidget);
+      expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
     });
 
-    testWidgets('should show Google sign up button',
+    testWidgets('should show email sign up form',
         (WidgetTester tester) async {
       await tester.pumpWidget(
-        const ProviderScope(
-          child: const MaterialApp(
-            home: SignUpScreen(),
+        ProviderScope(
+          child: MaterialApp(
+            home: const SignUpScreen(),
+            builder: (context, child) => MediaQuery(
+              data: const MediaQueryData(size: Size(400, 1200)), // Taller for form
+              child: child!,
+            ),
           ),
         ),
       );
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Sign up with Google'), findsOneWidget);
+      expect(find.text('Create Account'), findsOneWidget);
+      expect(find.byType(TextFormField), findsNWidgets(6)); // email, password, confirm, username, height, weight
     });
 
-    testWidgets('should show Apple sign up button',
+    testWidgets('should show email sign up form only',
         (WidgetTester tester) async {
       await tester.pumpWidget(
-        const ProviderScope(
-          child: const MaterialApp(
-            home: SignUpScreen(),
+        ProviderScope(
+          child: MaterialApp(
+            home: const SignUpScreen(),
+            builder: (context, child) => MediaQuery(
+              data: const MediaQueryData(size: Size(400, 1200)),
+              child: child!,
+            ),
           ),
         ),
       );
 
       await tester.pumpAndSettle();
 
-      expect(find.text('Sign up with Apple'), findsOneWidget);
+      // Should not have social sign-up buttons
+      expect(find.text('Sign up with Google'), findsNothing);
+      expect(find.text('Sign up with Apple'), findsNothing);
+      expect(find.text('Create Account'), findsOneWidget);
     });
   });
 }

@@ -162,7 +162,7 @@ final socialNotificationsControllerProvider =
 });
 
 final socialRepositoryProvider = Provider<SocialRepository>((ref) {
-  return SocialRepository(supabaseClient);
+  return SocialRepository(supabaseClient ?? (throw Exception("Supabase not initialized")));
 });
 
 final notificationsRepositoryProvider = Provider<NotificationsRepository>((ref) {

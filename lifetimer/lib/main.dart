@@ -29,13 +29,13 @@ void main() async {
   
   runApp(
     const ProviderScope(
-      child: App1356(),
+      child: LifeTimerApp(),
     ),
   );
 }
 
-class App1356 extends ConsumerWidget {
-  const App1356({super.key});
+class LifeTimerApp extends ConsumerWidget {
+  const LifeTimerApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

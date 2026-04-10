@@ -8,6 +8,7 @@ import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
 import '../../../core/widgets/app_scaffold.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/utils/validators.dart';
+import '../../../core/utils/unit_conversion_utils.dart';
 import '../application/profile_controller.dart';
 
 class ProfileSetupScreen extends ConsumerStatefulWidget {
@@ -25,6 +26,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   final _instagramController = TextEditingController();
   final _tiktokController = TextEditingController();
   final _websiteController = TextEditingController();
+  final _heightController = TextEditingController();
+  final _weightController = TextEditingController();
   
   dynamic _avatarFile;
   String? _avatarUrl;
@@ -32,6 +35,11 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
   bool _isCheckingUsername = false;
   bool _isUsernameAvailable = true;
   String? _usernameError;
+  
+  Gender? _selectedGender;
+  DateTime? _selectedBirthDate;
+  HeightUnit _selectedHeightUnit = HeightUnit.metric;
+  WeightUnit _selectedWeightUnit = WeightUnit.metric;
 
   final ImagePicker _imagePicker = ImagePicker();
 
@@ -152,6 +160,18 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
         uploadedAvatarUrl = await _uploadAvatar();
       }
 
+      // Parse height and weight values
+      double? heightCm;
+      double? weightKg;
+      
+      if (_heightController.text.isNotEmpty) {
+        heightCm = UnitConversionUtils.parseHeight(_heightController.text, _selectedHeightUnit);
+      }
+      
+      if (_weightController.text.isNotEmpty) {
+        weightKg = UnitConversionUtils.parseWeight(_weightController.text, _selectedWeightUnit);
+      }
+
       await ref.read(profileControllerProvider.notifier).completeProfileSetup(
             userId: userId,
             username: _usernameController.text.trim(),
@@ -169,6 +189,12 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
             websiteUrl: _websiteController.text.trim().isEmpty
                 ? null
                 : _websiteController.text.trim(),
+            gender: _selectedGender,
+            birthDate: _selectedBirthDate,
+            heightCm: heightCm,
+            weightKg: weightKg,
+            heightUnit: _selectedHeightUnit,
+            weightUnit: _selectedWeightUnit,
           );
 
       if (mounted) {
@@ -195,6 +221,8 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
     _instagramController.dispose();
     _tiktokController.dispose();
     _websiteController.dispose();
+    _heightController.dispose();
+    _weightController.dispose();
     super.dispose();
   }
 
@@ -340,6 +368,170 @@ class _ProfileSetupScreenState extends ConsumerState<ProfileSetupScreen> {
                     helperText: 'Tell others a bit about yourself',
                   ),
                   enabled: !_isLoading,
+                ),
+                const SizedBox(height: 24),
+                const Divider(),
+                const SizedBox(height: 16),
+                Text(
+                  'Biometric Information (Optional)',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // Gender Field
+                DropdownButtonFormField<Gender>(
+                  initialValue: _selectedGender,
+                  decoration: const InputDecoration(
+                    labelText: 'Gender',
+                    prefixIcon: Icon(Icons.person_outline),
+                    border: OutlineInputBorder(),
+                  ),
+                  items: Gender.values.map((gender) {
+                    return DropdownMenuItem(
+                      value: gender,
+                      child: Row(
+                        children: [
+                          Text(gender.emoji),
+                          const SizedBox(width: 8),
+                          Text(gender.displayName),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                  onChanged: !_isLoading ? (Gender? value) {
+                    setState(() {
+                      _selectedGender = value;
+                    });
+                  } : null,
+                ),
+                const SizedBox(height: 16),
+                // Birth Date Field
+                InkWell(
+                  onTap: !_isLoading ? () async {
+                    final DateTime? picked = await showDatePicker(
+                      context: context,
+                      initialDate: _selectedBirthDate ?? DateTime.now().subtract(const Duration(days: 365 * 25)),
+                      firstDate: DateTime.now().subtract(const Duration(days: 365 * 120)),
+                      lastDate: DateTime.now().subtract(const Duration(days: 365 * 13)),
+                    );
+                    if (picked != null) {
+                      setState(() {
+                        _selectedBirthDate = picked;
+                      });
+                    }
+                  } : null,
+                  child: InputDecorator(
+                    decoration: const InputDecoration(
+                      labelText: 'Birth Date',
+                      prefixIcon: Icon(Icons.cake_outlined),
+                      border: OutlineInputBorder(),
+                    ),
+                    child: Text(
+                      _selectedBirthDate != null
+                          ? '${_selectedBirthDate!.day}/${_selectedBirthDate!.month}/${_selectedBirthDate!.year}'
+                          : 'Select your birth date',
+                      style: TextStyle(
+                        color: _selectedBirthDate != null
+                            ? null
+                            : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                // Height and Weight Row
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextFormField(
+                        controller: _heightController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: 'Height (${_selectedHeightUnit == HeightUnit.metric ? 'cm' : 'ft/in'})',
+                          prefixIcon: const Icon(Icons.height_outlined),
+                          border: const OutlineInputBorder(),
+                          suffixIcon: PopupMenuButton<HeightUnit>(
+                            icon: const Icon(Icons.tune),
+                            onSelected: (HeightUnit unit) {
+                              setState(() {
+                                _selectedHeightUnit = unit;
+                                // Convert existing value if needed
+                                if (_heightController.text.isNotEmpty) {
+                                  final currentValue = double.tryParse(_heightController.text);
+                                  if (currentValue != null) {
+                                    double convertedValue;
+                                    if (unit == HeightUnit.imperial && _selectedHeightUnit == HeightUnit.metric) {
+                                      convertedValue = UnitConversionUtils.cmToInches(currentValue);
+                                      _heightController.text = convertedValue.toStringAsFixed(1);
+                                    } else if (unit == HeightUnit.metric && _selectedHeightUnit == HeightUnit.imperial) {
+                                      convertedValue = UnitConversionUtils.inchesToCm(currentValue);
+                                      _heightController.text = convertedValue.toStringAsFixed(1);
+                                    }
+                                  }
+                                }
+                              });
+                            },
+                            itemBuilder: (context) => [
+                              const PopupMenuItem(value: HeightUnit.metric, child: Text('Metric (cm)')),
+                              const PopupMenuItem(value: HeightUnit.imperial, child: Text('Imperial (ft/in)')),
+                            ],
+                          ),
+                        ),
+                        enabled: !_isLoading,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: TextFormField(
+                        controller: _weightController,
+                        keyboardType: TextInputType.number,
+                        decoration: InputDecoration(
+                          labelText: 'Weight (${_selectedWeightUnit == WeightUnit.metric ? 'kg' : 'lbs'})',
+                          prefixIcon: const Icon(Icons.monitor_weight_outlined),
+                          border: const OutlineInputBorder(),
+                          suffixIcon: PopupMenuButton<WeightUnit>(
+                            icon: const Icon(Icons.tune),
+                            onSelected: (WeightUnit unit) {
+                              setState(() {
+                                _selectedWeightUnit = unit;
+                                // Convert existing value if needed
+                                if (_weightController.text.isNotEmpty) {
+                                  final currentValue = double.tryParse(_weightController.text);
+                                  if (currentValue != null) {
+                                    double convertedValue;
+                                    if (unit == WeightUnit.imperial && _selectedWeightUnit == WeightUnit.metric) {
+                                      convertedValue = UnitConversionUtils.kgToLbs(currentValue);
+                                      _weightController.text = convertedValue.toStringAsFixed(1);
+                                    } else if (unit == WeightUnit.metric && _selectedWeightUnit == WeightUnit.imperial) {
+                                      convertedValue = UnitConversionUtils.lbsToKg(currentValue);
+                                      _weightController.text = convertedValue.toStringAsFixed(1);
+                                    }
+                                  }
+                                }
+                              });
+                            },
+                            itemBuilder: (context) => [
+                              const PopupMenuItem(value: WeightUnit.metric, child: Text('Metric (kg)')),
+                              const PopupMenuItem(value: WeightUnit.imperial, child: Text('Imperial (lbs)')),
+                            ],
+                          ),
+                        ),
+                        enabled: !_isLoading,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                const Divider(),
+                const SizedBox(height: 16),
+                Text(
+                  'Social Links (Optional)',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(

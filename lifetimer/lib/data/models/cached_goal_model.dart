@@ -1,6 +1,6 @@
 import 'package:hive/hive.dart';
 
-part 'cached_goal.g.dart';
+part 'cached_goal_model.g.dart';
 
 @HiveType(typeId: 0)
 class CachedGoal extends HiveObject {

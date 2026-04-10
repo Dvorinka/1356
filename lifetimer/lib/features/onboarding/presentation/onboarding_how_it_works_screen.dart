@@ -22,7 +22,7 @@ class OnboardingHowItWorksScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               // Progress Bar and Navigation
-              _OnboardingProgress(currentStep: 2, totalSteps: 3),
+              const _OnboardingProgress(currentStep: 2, totalSteps: 3),
               const SizedBox(height: 24),
               Text(
                 'How It Works',

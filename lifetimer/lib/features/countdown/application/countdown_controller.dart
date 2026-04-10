@@ -149,7 +149,7 @@ class CountdownLoaded extends CountdownState {
 }
 
 final countdownRepositoryProvider = Provider<CountdownRepository>((ref) {
-  return CountdownRepository(supabaseClient);
+  return CountdownRepository(supabaseClient ?? (throw Exception("Supabase not initialized")));
 });
 
 final countdownControllerProvider = StateNotifierProvider<CountdownController, CountdownState>((ref) {
